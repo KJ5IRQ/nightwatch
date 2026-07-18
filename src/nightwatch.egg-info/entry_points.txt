@@ -1,0 +1,2 @@
+[console_scripts]
+nightwatch = nightwatch.cli:main

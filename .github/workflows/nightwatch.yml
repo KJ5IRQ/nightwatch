@@ -1,0 +1,31 @@
+name: Nightwatch Audit
+on: [push, pull_request]
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Nightwatch and audit tools
+        run: |
+          pip install git+https://github.com/KJ5IRQ/nightwatch.git
+          pip install artifact-audit release-notes-linter ci-log-summarizer \
+            markdown-link-audit duplicate-file-report shell-safety-audit \
+            pyproject-policy-check repo-hygiene-report tree-manifest
+
+      - name: Run Nightwatch
+        run: nightwatch run . --format text
+
+      - name: Generate SARIF
+        run: nightwatch run . --format sarif > nightwatch-results.sarif
+
+      - name: Upload SARIF
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: nightwatch-results.sarif
+        continue-on-error: true
